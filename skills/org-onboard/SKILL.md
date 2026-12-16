@@ -5,7 +5,7 @@ description: 将通用组织手册接入新项目或整顿旧项目。当总控�
 
 # 技能：接入与整顿项目（org-onboard）
 
-你以**外部顾问**（`.org/roles/consultant.md`）身份执行本技能。目标是把组织规范平稳装进当前仓库，理清旧账，不破坏任何在途业务。
+你以**外部顾问**（`.org/roles/consultant.md` 或 `company/roles/consultant-pmo.md`）身份执行本技能。目标是把组织规范平稳装进当前仓库，理清旧账，不破坏任何在途业务。
 
 ## 铁律
 
@@ -42,7 +42,7 @@ description: 将通用组织手册接入新项目或整顿旧项目。当总控�
 
 ### 第三步：装门禁并验证
 
-运行 `python3 .org/tools/check_org.py`：
+运行 `python3 .org/tools/check_org.py`（多项目总仓运行 `python3 company/tools/check_project.py`）：
 - 确认项目层治理文件自身 `0 ERROR`；
 - 若旧项目存量文件触发报错，区分“本次必须修的合同缺口”与“先降为 WARN 一周内清理的历史包袱”，记录在首张治理卡中。
 

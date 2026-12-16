@@ -1,48 +1,108 @@
-# AI 组织手册（ai-org-handbook）
+# AI Org Handbook（AI 组织手册）
 
-一家“人 + 多个 AI 智能体”的工程型组织怎么运转：谁负责什么、怎么交接、对谁说什么话、做到什么程度算完、什么必须由人拍板。
+> 一套开源、跨工具、可无痛升级的 **“人 ＋ 多 AI 智能体”工程组织运行规范**。  
+> 解决多 Agent 协作中最真实的四个痛点：**满屏技术黑话报给老板、换会话/换模型就失忆、实现者自己验收自己、规范没法平移与同步升级。**
 
-- **适用**：有代码仓库的工程项目。总控（人）不一定懂技术，多个智能体在不同客户端协作。
-- **跨工具**：只用纯 Markdown 和两个开放约定——项目根目录 `AGENTS.md`（入口）与 `.agents/skills/<名>/SKILL.md`（技能）。Antigravity、Cursor、Codex、Claude Code、Gemini CLI、Kimi CLI 等能读仓库文件的工具都可使用。
-- **来源**：从真实多业务线项目的治理实践中提炼，去掉了所有具体项目内容。
+- **适用对象**：带代码仓库的软件与自动化工程项目。总控（人）不需要懂底层代码，多个智能体可在 Antigravity、Cursor、Codex、Claude Code、Gemini CLI、Kimi CLI 等任意客户端协同。
+- **开放零绑定**：纯 Markdown + Python 标准库脚本，仅依赖两个开放约定——根目录 `AGENTS.md`（入口）与 `.agents/skills/org-*/SKILL.md`（技能）。
+- **一句话顾问式接入**：不必自己读完手册。把手册装进项目后，让任意 Agent 认领**外部顾问**，它会自动只读体检、按项目规模给你选档裁剪（轻量 / 标准 / 严格合规），总控点头后再落盘。
 
-## 两层结构
+---
 
-| 层 | 内容 | 在哪 | 谁改 |
-|---|---|---|---|
-| **组织层** | 宪章、沟通协议、运转规则、六张角色卡、技能 | 本仓库；安装后在项目的 `.org/` 与 `.agents/skills/org-*` | 外部顾问（总控确认） |
-| **项目层** | 项目是什么、人员与角色实例、代码地图、环境、行业红线、参数 | 项目仓库内：`AGENTS.md`、`PROJECT.md`、`STATE.md`、`ROADMAP.md`、`DECISIONS.md`、`tasks/` | 项目产品经理 |
+## 核心设计
 
-组织层原样复用，项目层只写本项目特有的事。两层冲突时，项目层只能**收紧**，不能放宽组织层红线。
+### 1. 角色收敛：4 核心 ＋ 1 唤醒式顾问 ＋ 总控待办
 
-## 目录
+本手册坚持**工程性归口**，不把外部法务/财务/业务部门虚构为系统岗位，全组织极简收敛为：
 
-| 路径 | 回答的问题 |
-|---|---|
-| [org/CHARTER.md](org/CHARTER.md) | 组织原则、真相源、文件类型、手册怎么改 |
-| [org/COMMUNICATION.md](org/COMMUNICATION.md) | 对谁说什么话、消息标记、汇报模板 |
-| [org/OPERATING.md](org/OPERATING.md) | 需求到交付、风险档位、任务卡、节奏、生产操作、Git |
-| [org/roles/](org/roles/) | 六张角色卡：总控、产品经理、开发负责人、执行子代理、专业会签、外部顾问 |
-| [skills/](skills/) | `org-onboard`（接入 / 整顿项目）、`org-report`（写交回与汇报）、`org-weekly`（周会口令） |
-| [templates/project/](templates/project/) | 项目层文件模板 |
-| [tools/](tools/) | `install.sh`（装进项目）、`check_org.py`（项目体检） |
+| 角色 | 职责边界 | 是否常设 |
+|---|---|---|
+| **总控（人）** | 方向拍板、体验验收、高风险授权，以及**对外推进的总控待办**（找外部部门/专家/合作方拿确认并带回结论） | 必选 |
+| **产品经理** | 总控与技术之间的**翻译层与守门人**：需求交付包、验收卡、看板维护、为外部确认备齐一页可直接转发的材料 | 必选 |
+| **开发负责人** | 技术拆解、派发执行子代理、集成自测与获授权运维 | 标准 / 合规档必选；**轻量档可省略** |
+| **执行子代理** | 实现 / 测试 / 运维 / 设计 / **独立验收核查**；强制交回一分为二（明细入回执文件，消息 ≤ 10 行） | 必选 |
+| **外部顾问** | 组织医生：负责项目接入裁剪（`org-onboard`）、版本升级（`org-upgrade`）与健康检查（`【健康检查】`），干完退场 | 不常驻，按技能唤醒 |
 
-## 接入一个项目（新项目或旧项目）
+### 2. 按听众定语言 ＋ 上级直接退回权
 
-```bash
-./tools/install.sh /path/to/project
+说什么话由**听的人**决定，不由说的人决定：
+- **给总控**：纯业务语言、一屏（≤ 15 行）、零技术词、待拍板与总控待办合计 ≤ 5 项；
+- **给产品经理**：产品与验收口径（≤ 10 行）、第一行必标验证环境（模拟 / 本地 / 测试站 / 生产），严禁贴文件清单、函数签名、源码行号与测试日志；
+- **执行子代理交回一分为二**：长输出与代码细节全部沉底进**回执文件**，对话消息只留 ≤ 10 行结论；
+- **直接退回权**：上级收到超长、错位或“模拟通过却报未做：无”的交回，不替下级浓缩，直接一句 `退回` 让原作者重写。
+
+### 3. 三区隔离：母版持续演进，下游项目无痛升级
+
+```text
+<你的项目仓库>/
+├── .org/                         # [托管区] 通用组织层（VERSION + UPSTREAM），org-upgrade 整块升级
+├── .agents/skills/org-*/         # [托管区] onboard / report / upgrade / weekly 四个技能
+├── PROJECT.md                    # [项目区] 选定档位、角色实例、代码地图、外部确认红线、项目专属规范索引（升级绝不覆盖）
+├── DECISIONS.md                  # [项目区] 本项目长期决策（升级绝不覆盖）
+├── docs/rules/（可选）            # [项目区] 本项目自己沉淀的开发/设计/测试规范（升级绝不覆盖）
+└── STATE.md / ROADMAP.md / tasks/# [运行态] 当前现状、路线图与任务卡（升级绝不覆盖）
 ```
 
-- 复制组织层到 `<项目>/.org/`，技能到 `<项目>/.agents/skills/`；
-- 项目层文件只在不存在时从模板创建，**不覆盖**已有文件；
-- 已有 `AGENTS.md` 时不修改，只提示需要补的一行。
+---
 
-然后在该项目里对任意智能体说：**“认领外部顾问，按 org-onboard 接入本项目。”** 它会先只读体检，给总控一屏诊断，再补项目层、装检查、出整顿分派单。
+## 快速开始
 
-## 升级
+### 方式一：一句话远程一键安装（推荐）
 
-重跑 `install.sh`：覆盖 `.org/` 与 `org-*` 技能，不动项目层文件。`.org/VERSION` 记录手册版本。
+在你的目标项目根目录运行：
 
-## 修改本手册
+```bash
+curl -fsSL https://raw.githubusercontent.com/xxxiaocat/ai-org-handbook/main/tools/install.sh | bash -s -- .
+```
 
-见 [org/CHARTER.md](org/CHARTER.md) 第 6 节。取舍理由记在 [DECISIONS.md](DECISIONS.md)。
+指定固定版本安装：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/xxxiaocat/ai-org-handbook/v1.2.0/tools/install.sh | bash -s -- . --ref v1.2.0
+```
+
+### 方式二：本地克隆安装
+
+```bash
+git clone https://github.com/xxxiaocat/ai-org-handbook.git
+./ai-org-handbook/tools/install.sh /path/to/your-project
+```
+
+### 下一步：唤醒外部顾问体检并按档装配
+
+安装完成后，在你的项目里对任意智能体说一句：
+
+> **“认领外部顾问，按 `org-onboard` 接入本项目。”**
+
+它会先做只读体检，给总控输出一屏诊断与**三档裁剪菜单**（轻量档 / 标准档 / 严格合规档），并建议本项目需要沉淀哪些专属规范；等你确认后再落盘 `PROJECT.md` 并运行 `python3 .org/tools/check_org.py` 验证 **0 ERROR**。
+
+---
+
+## 升级与日常节奏
+
+- **同步上游新版本**：以后本手册更新发布后，在任意下游项目里说一句 **“认领外部顾问，按 `org-upgrade` 检查并升级组织手册”**，顾问会先给出一屏变更影响，你点头后只更新 `.org/` 与 `org-*` 技能，**绝不动项目自己的规范和任务卡**。
+- **每周五口令周会**（对话式智能体只认事件与口令）：
+  - `【周会】出本周周报`（产品经理）→ 一屏业务周报 + 待拍板与总控待办
+  - `【健康检查】`（外部顾问）→ 一屏门禁、在制品、分支、沟通纪律与版本更新检查
+  - `【清理】`（产品经理 / 外部顾问）→ 校准看板、压缩关闭卡、归并决策、清失效分支
+
+---
+
+## 仓库目录
+
+| 路径 | 说明 |
+|---|---|
+| [org/CHARTER.md](org/CHARTER.md) | 组织宪章：三区隔离、真相源、演进机制 |
+| [org/COMMUNICATION.md](org/COMMUNICATION.md) | 沟通协议：听众硬表、模板、正反例与退回权 |
+| [org/OPERATING.md](org/OPERATING.md) | 运转规则：4+1 角色、三档裁剪、风险档位、任务卡、口令周会、生产锁 |
+| [org/roles/](org/roles/) | 五张角色卡：`owner`、`product-manager`、`tech-lead`、`subagent`、`consultant` |
+| [skills/](skills/) | 四个便携技能：`org-onboard`、`org-report`、`org-upgrade`、`org-weekly` |
+| [templates/project/](templates/project/) | 项目补丁与运行态模板 |
+| [tools/](tools/) | `install.sh`（本地/远程安装升级）与 `check_org.py`（纯标准库门禁检查器） |
+| [CHANGELOG.md](CHANGELOG.md) | 版本变更记录（供 `org-upgrade` 读取比对） |
+
+---
+
+## License
+
+[MIT](LICENSE)

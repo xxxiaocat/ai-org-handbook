@@ -83,6 +83,13 @@ class Checker:
         print(f"汇总：{len(self.errors)} ERROR，{len(self.warns)} WARN")
         return 1 if self.errors else 0
 
+    def is_light_profile(self) -> bool:
+        proj = self.root / "PROJECT.md"
+        if not proj.is_file():
+            return False
+        txt = proj.read_text(encoding="utf-8", errors="replace")
+        return bool(re.search(r"组织档位[：:]\s*`?轻量档`?", txt))
+
     def check_required_structure(self) -> None:
         required_files = [
             ".org/CHARTER.md",
@@ -91,9 +98,10 @@ class Checker:
             "AGENTS.md",
             "PROJECT.md",
             "STATE.md",
-            "ROADMAP.md",
             "DECISIONS.md",
         ]
+        if not self.is_light_profile():
+            required_files.append("ROADMAP.md")
         for rf in required_files:
             if not (self.root / rf).is_file():
                 self.err(rf, "缺少必需治理文件（可运行 install.sh 补齐）")

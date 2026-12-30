@@ -173,7 +173,7 @@ else
 fi
 
 echo "✅ 已安装/升级 AI 组织手册 v${VERSION} -> $TARGET"
-echo "   已更新托管区: .org/ 及 .agents/skills/org-{onboard,report,upgrade,weekly}"
+echo "   已更新托管区: .org/ 及 .agents/skills/org-{onboard,report,upgrade,weekly,fence,release,archive,cockpit}"
 if [ "${#CREATED[@]}" -gt 0 ]; then
   echo "   新建项目层文件: ${CREATED[*]}"
 fi
